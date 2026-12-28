@@ -1,87 +1,72 @@
 ---
 import '../styles/global.css';
-import Canvas from '../components/Canvas.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
 import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  chapter?: string;
+  title?: string;
+  description?: string;
+  showNext?: boolean;
+}
+
+const { chapter = '', title, description, showNext = true } = Astro.props;
+
+const chapters = [
+  { num: '01', key: 'dossier', label: 'Dossier', href: '/about' },
+  { num: '02', key: 'work', label: 'Work', href: '/projects' },
+  { num: '03', key: 'writing', label: 'Writing', href: '/blog' },
+  { num: '04', key: 'method', label: 'Method', href: '/capabilities' },
+  { num: '05', key: 'contact', label: 'Contact', href: '/contact' },
+];
+
+const idx = chapters.findIndex((c) => c.key === chapter);
+const next = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : null;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <BaseHead />
+  <BaseHead title={title} description={description} />
   <link rel="icon" type="image/png" href="/codemechanic.png" />
 </head>
 <body>
-  <!-- Ambient canvas — fixed behind everything -->
-  <div class="ambient-canvas">
-    <Canvas />
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="/" aria-label="COCOFELON home">
+        <span><b>COCO</b><i>FELON</i></span>
+        <small>field manual</small>
+      </a>
+      <div class="topbar-meta">
+        <a class="cta" href="/contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="rail">
+      <p class="rail-title">Chapters</p>
+      <nav class="toc" id="toc" aria-label="Site chapters">
+        {chapters.map((c) => (
+          <a href={c.href} class:list={[chapter === c.key && 'active']} aria-current={chapter === c.key ? 'page' : undefined}>
+            <span class="num">{c.num}</span><span class="label">{c.label}</span>
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <main class="content" id="main" tabindex="-1">
+      <slot />
+      {next && showNext && (
+        <a class="next-chapter" href={next.href}>
+          <span class="kicker">Next chapter — {next.num}</span>
+          <span class="label">{next.label}</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+      <Footer />
+    </main>
   </div>
-
-  <div class="ambient-vignette"></div>
-
-  <!-- Custom cursor -->
-  <div class="cursor-dot" id="cursor-dot"></div>
-  <div class="cursor-ring" id="cursor-ring"></div>
-
-  <!-- Navigation -->
-  <Nav />
-
-  <!-- Page content -->
-  <slot />
-
-  <!-- Footer -->
-  <Footer />
-
-  <script>
-    import gsap from 'gsap';
-
-    const dot = document.getElementById('cursor-dot');
-    const ring = document.getElementById('cursor-ring');
-    const canUseCustomCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (dot && ring && canUseCustomCursor && !prefersReducedMotion) {
-      document.body.classList.add('has-custom-cursor');
-
-      document.addEventListener('mousemove', (e) => {
-        gsap.to(dot, { x: e.clientX - 2, y: e.clientY - 2, duration: 0.05, overwrite: 'auto' });
-        gsap.to(ring, { x: e.clientX - 12, y: e.clientY - 12, duration: 0.25, overwrite: 'auto' });
-      });
-
-      document.addEventListener('mouseleave', () => {
-        gsap.to([dot, ring], { opacity: 0, duration: 0.15, overwrite: 'auto' });
-      });
-
-      document.addEventListener('mouseenter', () => {
-        gsap.to([dot, ring], { opacity: 1, duration: 0.15, overwrite: 'auto' });
-      });
-    }
-  </script>
 </body>
 </html>
-
-<style>
-  .ambient-canvas {
-    position: fixed;
-    inset: 0;
-    z-index: -10;
-    opacity: 0.62;
-  }
-
-  .ambient-vignette {
-    position: fixed;
-    inset: 0;
-    z-index: -9;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, rgba(5, 6, 8, 0.22), rgba(5, 6, 8, 0.72)),
-      radial-gradient(ellipse at center, transparent 18%, var(--bg) 100%);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ambient-canvas {
-      opacity: 0.22;
-    }
-  }
-</style>

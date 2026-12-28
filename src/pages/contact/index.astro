@@ -1,0 +1,51 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout chapter="contact" title="Contact — COCOFELON" description="Bring me a system worth understanding. Email, GitHub, and the honest version of how to work with me.">
+  <section class="hero" aria-labelledby="contact-title">
+    <p class="eyebrow"><span class="no">05</span><span class="sep">/</span>Contact — Direct lines</p>
+    <h1 id="contact-title">Bring me a system worth understanding.</h1>
+    <p class="hero-copy">
+      Security assessments, research collaborations, and engineering work where the problem is real and
+      the scope is clear. If you can describe the system, I can tell you where I would start.
+    </p>
+  </section>
+
+  <section class="block">
+    <div class="sec-head">
+      <h2>Direct lines</h2>
+    </div>
+    <div class="spec spec-wide">
+      <dl>
+        <div class="srow"><dt>Email</dt><dd><a href="mailto:hello@cocofelon.lol">hello@cocofelon.lol</a></dd></div>
+        <div class="srow"><dt>GitHub</dt><dd><a href="https://github.com/ITEKONGIT" target="_blank" rel="noopener">github.com/ITEKONGIT ↗</a></dd></div>
+        <div class="srow"><dt>Availability</dt><dd>Open to security and engineering work</dd></div>
+      </dl>
+    </div>
+    <div class="contact-links" style="margin-top:1.4rem">
+      <a class="btn btn-solid" href="mailto:hello@cocofelon.lol">Email me</a>
+      <a class="btn" href="/projects">See the work first</a>
+    </div>
+  </section>
+
+  <section class="block block-tight" aria-labelledby="send-title">
+    <div class="sec-head">
+      <h2 id="send-title">What to send</h2>
+      <span class="count">First message</span>
+    </div>
+    <div class="method-grid">
+      <div class="mstep"><span class="n">01</span><div><h3>The system</h3><p>What it does, who uses it, and what it touches — enough for me to picture the boundary.</p></div></div>
+      <div class="mstep"><span class="n">02</span><div><h3>The scope</h3><p>What is in and out of bounds, and the authorisation I would be working under.</p></div></div>
+      <div class="mstep"><span class="n">03</span><div><h3>The outcome</h3><p>When you need an answer, and whether this is an assessment, a build, or a second opinion.</p></div></div>
+    </div>
+    <p class="note">If it is easier, just describe the problem in your own words. I will tell you where I would start and whether I am the right person for it.</p>
+  </section>
+</Layout>
+
+<style>
+  .block { padding: 1rem 0 0; }
+  .block-tight { padding: 2.8rem 0 0; }
+  .spec-wide { max-width: 620px; }
+  .note { margin-top: 1.4rem; max-width: 66ch; color: var(--ink-2); font-weight: 300; font-size: 0.95rem; line-height: 1.75; }
+</style>

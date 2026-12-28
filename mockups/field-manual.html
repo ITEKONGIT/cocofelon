@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COCOFELON — Field Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f1f1ee;
+    --paper-2: #f8f8f5;
+    --card: #ffffff;
+    --ink: #14161a;
+    --ink-2: #3c4149;
+    --ink-3: #6b717a;
+    --rule: #d9dbd5;
+    --rule-strong: #c2c5be;
+    --grid-line: #e8e9e4;
+    --signal: #e23a1e;
+    --signal-ink: #b92a12;
+    --annot: #2b4c9b;
+    --marker: #f4e663;
+
+    --font-display: 'Bricolage Grotesque', sans-serif;
+    --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --rail: 200px;
+    --gutter: clamp(1.25rem, 4vw, 3.5rem);
+    --maxw: 1180px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    background-color: var(--paper);
+    /* faint blueprint grid + paper grain feel */
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px;
+    background-position: -1px -1px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  ::selection { background: var(--marker); color: var(--ink); }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem var(--gutter);
+    background: rgba(241, 241, 238, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .wordmark small {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .wordmark b { color: var(--ink); }
+  .wordmark i {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1.2px var(--signal);
+  }
+
+  .topbar-meta { display: flex; align-items: center; gap: 1.1rem; }
+  .topbar-meta .status { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px rgba(226, 58, 30, 0.15);
+  }
+  .topbar-meta a.cta {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 0.42rem 0.7rem;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .topbar-meta a.cta:hover { background: var(--ink); color: var(--paper); }
+
+  .menu-btn {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--rule-strong);
+    padding: 0.42rem 0.7rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* ---------- layout ---------- */
+  .shell {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+  }
+
+  /* ---------- rail / table of contents ---------- */
+  .rail {
+    position: sticky;
+    top: 3.6rem;
+    align-self: start;
+    padding: 2.6rem 0 3rem;
+    height: calc(100vh - 3.6rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .rail-title {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-right: 1rem;
+  }
+
+  .toc { display: flex; flex-direction: column; }
+  .toc a {
+    display: grid;
+    grid-template-columns: 1.9rem 1fr;
+    align-items: baseline;
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    transition: color 0.2s ease, padding 0.2s ease;
+  }
+  .toc a:last-child { border-bottom: 1px solid var(--rule); }
+  .toc a .num { font-family: var(--font-mono); font-size: 0.6rem; color: var(--ink-3); }
+  .toc a .label { font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; }
+  .toc a:hover { color: var(--ink); padding-left: 0.35rem; }
+  .toc a.active { color: var(--ink); }
+  .toc a.active .num { color: var(--signal); }
+
+  .rail-foot {
+    margin-top: auto;
+    padding-right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .rail-foot .mono { font-size: 0.56rem; }
+
+  /* ---------- content ---------- */
+  .content { padding: 2.6rem 0 5rem; min-width: 0; }
+
+  section { scroll-margin-top: 4.5rem; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .sec-head h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    letter-spacing: -0.02em;
+  }
+  .sec-head .count { font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-3); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 1.6rem 0 3.2rem; }
+  .hero-grid { display: grid; gap: 1.6rem; }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6.4vw, 4.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 15ch;
+  }
+  .hero h1 .hl {
+    color: var(--signal);
+    position: relative;
+    white-space: nowrap;
+  }
+  .hero h1 .hl::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0.04em;
+    height: 0.08em;
+    background: var(--signal);
+  }
+  .hero-copy {
+    max-width: 54ch;
+    color: var(--ink-2);
+    font-weight: 300;
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.4rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-solid { background: var(--ink); color: var(--paper); }
+  .btn-solid:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+  /* spec block on the right of hero */
+  .spec {
+    border: 1px solid var(--rule-strong);
+    background: var(--card);
+  }
+  .spec dl { display: grid; grid-template-columns: auto 1fr; }
+  .spec dt, .spec dd {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.8rem;
+  }
+  .spec dt {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-right: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .spec dd { color: var(--ink); }
+  .spec dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  .spec .stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--signal-ink);
+    border: 1px solid var(--signal);
+    padding: 0.12rem 0.4rem;
+  }
+
+  /* ---------- work table ---------- */
+  .work { padding: 2.8rem 0 0; }
+  .wtable { margin-top: 1.4rem; border-top: 1px solid var(--rule-strong); }
+  .wrow {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) 6rem 7rem 1.4rem;
+    gap: 1rem;
+    align-items: center;
+    padding: 1.05rem 0.5rem 1.05rem 0;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.2s ease, padding 0.2s ease;
+  }
+  .wrow:hover { background: var(--paper-2); padding-left: 0.6rem; }
+  .wrow .no { font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-3); }
+  .wrow .pname {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+  }
+  .wrow .pnote { display: block; color: var(--ink-3); font-size: 0.82rem; font-weight: 300; margin-top: 0.15rem; }
+  .wrow .lang, .wrow .role { font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .wrow .go { font-family: var(--font-mono); color: var(--ink-3); text-align: right; transition: color 0.2s ease, transform 0.2s ease; }
+  .wrow:hover .go { color: var(--signal); transform: translate(3px, -3px); }
+
+  /* annotation margin note */
+  .annot {
+    margin-top: 1.6rem;
+    border-left: 2px solid var(--annot);
+    padding: 0.15rem 0 0.15rem 1rem;
+    max-width: 62ch;
+  }
+  .annot .tag {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--annot);
+    margin-bottom: 0.3rem;
+  }
+  .annot p { color: var(--ink-2); font-size: 0.86rem; font-weight: 300; line-height: 1.65; }
+
+  /* ---------- writing ---------- */
+  .writing { padding: 3.4rem 0 0; }
+  .wlist { margin-top: 1.4rem; border-top: 1px solid var(--rule-strong); }
+  .witem {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1rem 0.5rem 1rem 0;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.2s ease, padding 0.2s ease;
+  }
+  .witem:hover { background: var(--paper-2); padding-left: 0.6rem; }
+  .witem .date { font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-3); }
+  .witem .title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .witem .cat {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border: 1px solid var(--rule-strong);
+    padding: 0.15rem 0.45rem;
+    white-space: nowrap;
+  }
+  .witem:hover .title { color: var(--signal-ink); }
+
+  /* ---------- method ---------- */
+  .method { padding: 3.4rem 0 0; }
+  .method-grid {
+    margin-top: 1.4rem;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .mstep {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mstep .n { font-family: var(--font-mono); font-size: 0.62rem; color: var(--signal); }
+  .mstep h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .mstep p { color: var(--ink-2); font-weight: 300; font-size: 0.9rem; margin-top: 0.25rem; max-width: 62ch; }
+
+  /* ---------- contact ---------- */
+  .contact { padding: 3.4rem 0 1rem; }
+  .contact-inner {
+    border-top: 2px solid var(--ink);
+    padding-top: 1.6rem;
+    display: grid;
+    gap: 1.2rem;
+  }
+  .contact h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+  /* ---------- footer ---------- */
+  .footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--rule-strong);
+    padding: 1.6rem 0 2.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .footer .dua {
+    font-family: 'Bricolage Grotesque', serif;
+    font-size: 1.15rem;
+    color: var(--ink-2);
+  }
+  .footer .fine { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* ---------- responsive ---------- */
+  @media (min-width: 880px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 3rem; }
+  }
+
+  @media (max-width: 879px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail {
+      position: static;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+      padding: 1.4rem 0 1.6rem;
+      gap: 0.9rem;
+    }
+    .rail-foot { margin-top: 0; }
+    .toc { display: none; }
+    .toc.open { display: flex; }
+    .menu-btn { display: inline-block; }
+    .topbar-meta .status { display: none; }
+    .wrow { grid-template-columns: 1.8rem minmax(0, 1fr) auto; }
+    .wrow .lang, .wrow .role { display: none; }
+    .witem { grid-template-columns: 5.5rem minmax(0, 1fr); }
+    .witem .cat { grid-column: 2; justify-self: start; margin-top: 0.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+    .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="wordmark" href="#top" aria-label="COCOFELON home">
+      <span><b>COCO</b><i>FELON</i></span>
+      <small>field manual</small>
+    </a>
+    <div class="topbar-meta">
+      <span class="status mono"><span class="dot"></span> Available for work</span>
+      <a class="cta" href="#contact">Contact</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="toc">Index</button>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <aside class="rail">
+      <p class="rail-title">Table of contents</p>
+      <nav class="toc" id="toc">
+        <a href="#dossier"><span class="num">01</span><span class="label">Dossier</span></a>
+        <a href="#work"><span class="num">02</span><span class="label">Work</span></a>
+        <a href="#writing"><span class="num">03</span><span class="label">Writing</span></a>
+        <a href="#method"><span class="num">04</span><span class="label">Method</span></a>
+        <a href="#contact"><span class="num">05</span><span class="label">Contact</span></a>
+      </nav>
+      <div class="rail-foot">
+        <span class="mono">Rev 2.0</span>
+        <span class="mono">2026</span>
+        <span class="mono">Classification: Public</span>
+      </div>
+    </aside>
+
+    <main class="content">
+
+      <section class="hero" id="dossier" aria-labelledby="hero-title">
+        <div class="hero-grid">
+          <div>
+            <h1 id="hero-title">I build software, then I find where it <span class="hl">breaks</span>.</h1>
+            <p class="hero-copy" style="margin-top:1.4rem">
+              I work across software engineering, offensive security, and fintech systems. I build the tools I need,
+              study the assumptions inside other people's systems, and write about what survives contact with reality.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-solid" href="#work">Read the work</a>
+              <a class="btn" href="#writing">Open the writing</a>
+            </div>
+          </div>
+          <div class="spec">
+            <dl>
+              <dt>Operator</dt><dd>Emmanuel Awe</dd>
+              <dt>Role</dt><dd>Offensive Security Engineer</dd>
+              <dt>Domain</dt><dd>Security, Software, Fintech</dd>
+              <dt>Status</dt><dd><span class="stamp">Active</span></dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-title">
+        <div class="sec-head">
+          <h2 id="work-title">Selected work</h2>
+          <span class="count">05 repositories</span>
+        </div>
+        <div class="wtable">
+          <a class="wrow" href="#">
+            <span class="no">01</span>
+            <span><span class="pname">jericho</span><span class="pnote">The personal workbench: utilities, experiments, and repeated habits.</span></span>
+            <span class="lang">Python</span><span class="role">Toolkit</span><span class="go">↗</span>
+          </a>
+          <a class="wrow" href="#">
+            <span class="no">02</span>
+            <span><span class="pname">lyr</span><span class="pnote">Multimodal sensory fusion and cyber-physical perception engine.</span></span>
+            <span class="lang">Python</span><span class="role">Perception</span><span class="go">↗</span>
+          </a>
+          <a class="wrow" href="#">
+            <span class="no">03</span>
+            <span><span class="pname">bleeding-eye</span><span class="pnote">Automated vulnerability detection through repeatable analysis.</span></span>
+            <span class="lang">Python</span><span class="role">Detection</span><span class="go">↗</span>
+          </a>
+          <a class="wrow" href="#">
+            <span class="no">04</span>
+            <span><span class="pname">beulah_intrusion</span><span class="pnote">Windows internals and controlled evasion research.</span></span>
+            <span class="lang">C++</span><span class="role">Research</span><span class="go">↗</span>
+          </a>
+          <a class="wrow" href="#">
+            <span class="no">05</span>
+            <span><span class="pname">shellvault</span><span class="pnote">A practical answer to credentials and environments.</span></span>
+            <span class="lang">TypeScript</span><span class="role">Access</span><span class="go">↗</span>
+          </a>
+        </div>
+        <aside class="annot">
+          <span class="tag">Margin note</span>
+          <p>The names are deliberate. Jericho, Beulah, ShellVault come from the same place as the
+          work: faith, questions about power and trust, and a habit of looking closely at what
+          people call finished.</p>
+        </aside>
+      </section>
+
+      <section class="writing" id="writing" aria-labelledby="writing-title">
+        <div class="sec-head">
+          <h2 id="writing-title">Writing</h2>
+          <span class="count">17 published / 1 draft</span>
+        </div>
+        <div class="wlist">
+          <a class="witem" href="#">
+            <span class="date">2026-08-22</span>
+            <span class="title">I'm losing my mind, it's because of Lyr</span>
+            <span class="cat">Engineering</span>
+          </a>
+          <a class="witem" href="#">
+            <span class="date">2026-07-23</span>
+            <span class="title">Jericho: why my toolkit became a methodology</span>
+            <span class="cat">Engineering</span>
+          </a>
+          <a class="witem" href="#">
+            <span class="date">2026-07-15</span>
+            <span class="title">Building a local AI inference architecture for security research</span>
+            <span class="cat">AI</span>
+          </a>
+          <a class="witem" href="#">
+            <span class="date">2025-10-15</span>
+            <span class="title">I hacked a bank: Part 2 — the supporting cast</span>
+            <span class="cat">Fintech</span>
+          </a>
+          <a class="witem" href="#">
+            <span class="date">2025-03-09</span>
+            <span class="title">Sneaky shellcode shenanigans: a Defender-dodging loader</span>
+            <span class="cat">Security</span>
+          </a>
+        </div>
+        <aside class="annot">
+          <span class="tag">Margin note</span>
+          <p>The archive is the product. Every write-up traces a real failure, not a technique in
+          the abstract.</p>
+        </aside>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="sec-head">
+          <h2 id="method-title">Method</h2>
+          <span class="count">How I work</span>
+        </div>
+        <div class="method-grid">
+          <div class="mstep">
+            <span class="n">01</span>
+            <div><h3>Systems first</h3><p>I learn the architecture before I make any claim about the bug.</p></div>
+          </div>
+          <div class="mstep">
+            <span class="n">02</span>
+            <div><h3>Evidence over theatre</h3><p>Research should show what happened, what mattered, and what changes next.</p></div>
+          </div>
+          <div class="mstep">
+            <span class="n">03</span>
+            <div><h3>Responsible practice</h3><p>Exploit experience belongs inside clear permission, controlled testing, and useful disclosure.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="contact-inner">
+          <h2 id="contact-title">Bring me a system worth understanding.</h2>
+          <div class="contact-links">
+            <a class="btn btn-solid" href="mailto:hello@cocofelon.lol">hello@cocofelon.lol</a>
+            <a class="btn" href="https://github.com/ITEKONGIT">GitHub ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="dua">رَبِّ زِدْنِي عِلْمًا</span>
+        <span class="fine">Emmanuel Awe / COCOFELON — Rev 2.0, 2026</span>
+      </footer>
+
+    </main>
+  </div>
+
+<script>
+  // mobile TOC toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const toc = document.getElementById('toc');
+  menuBtn?.addEventListener('click', () => {
+    const open = toc.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  toc?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      toc.classList.remove('open');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    })
+  );
+
+  // scrollspy
+  const links = [...document.querySelectorAll('.toc a')];
+  const sections = links
+    .map((l) => document.querySelector(l.getAttribute('href')))
+    .filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            links.forEach((l) =>
+              l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)
+            );
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+    sections.forEach((s) => obs.observe(s));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const others = projects.filter((p) => p.slug !== project.slug);
+---
+
+<Layout
+  chapter="work"
+  showNext={false}
+  title={`${project.name} — COCOFELON`}
+  description={project.description}
+>
+  <article class="proj">
+    <a class="back mono" href="/projects">← All work</a>
+
+    <header class="proj-head">
+      <p class="kicker mono">{project.role} · {project.language}</p>
+      <h1>{project.name}</h1>
+      <p class="lede">{project.description}</p>
+      {(project.release || project.href || project.website || project.request) && (
+        <div class="proj-actions">
+          {project.release && (
+            <a class="btn btn-solid" href={project.release.href}>{project.release.label} ↓</a>
+          )}
+          {project.href && (
+            <a class="btn btn-solid" href={project.href} target="_blank" rel="noopener">GitHub ↗</a>
+          )}
+          {project.website && (
+            <a class="btn" href={project.website} target="_blank" rel="noopener">Website ↗</a>
+          )}
+          {project.request && (
+            <a class="btn" href={`mailto:hello@cocofelon.lol?subject=${encodeURIComponent(project.request.subject)}`}>
+              {project.request.label} ↗
+            </a>
+          )}
+        </div>
+      )}
+      {project.request && (
+        <p class="proj-note mono">Private repository — the source is shared on request.</p>
+      )}
+    </header>
+
+    <div class="proj-body">
+      {project.overview.map((para) => <p class="lead">{para}</p>)}
+
+      {project.sections.map((section) => (
+        <section class="psec">
+          <h2>{section.heading}</h2>
+          {section.paras && section.paras.map((para) => <p>{para}</p>)}
+          {section.list && (
+            <dl class="deflist">
+              {section.list.map((item) => (
+                <div class="defrow">
+                  <dt class="mono">{item.term}</dt>
+                  <dd>{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      ))}
+
+      {project.maturity && (
+        <aside class="status" aria-label="Where it stands">
+          <span class="tag mono">Where it stands</span>
+          <p>{project.maturity}</p>
+        </aside>
+      )}
+    </div>
+
+    {project.posts && project.posts.length > 0 && (
+      <section class="related" aria-labelledby="related-title">
+        <div class="sec-head">
+          <h2 id="related-title">Writing about this</h2>
+        </div>
+        <ul class="olist">
+          {project.posts.map((post) => (
+            <li>
+              <a href={post.href}>
+                <span class="oname">{post.title}</span>
+                <span class="oarrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="others" aria-labelledby="more-title">
+      <div class="sec-head">
+        <h2 id="more-title">More work</h2>
+        <a class="mono" href="/projects">All {projects.length} repositories →</a>
+      </div>
+      <ul class="olist">
+        {others.map((p) => (
+          <li>
+            <a href={`/projects/${p.slug}`}>
+              <span class="oname">{p.name}</span>
+              <span class="onote">{p.note}</span>
+              <span class="oarrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .back { display: inline-block; margin-bottom: 2rem; color: var(--ink-3); }
+  .back:hover { color: var(--signal); }
+
+  .proj-head { padding-bottom: 1.8rem; border-bottom: 2px solid var(--ink); }
+  .kicker { display: block; margin-bottom: 0.7rem; }
+  .proj-head h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5.6vw, 3.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .lede {
+    margin-top: 1rem;
+    max-width: 54ch;
+    color: var(--ink-2);
+    font-weight: 300;
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .proj-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+  .proj-note { margin-top: 0.7rem; color: var(--ink-3); font-size: 0.62rem; letter-spacing: 0.03em; }
+
+  .proj-body { max-width: 70ch; padding: 2.2rem 0 0; }
+  .proj-body > .lead {
+    margin-bottom: 1.15rem;
+    color: var(--ink-2);
+    font-weight: 300;
+    font-size: 1.08rem;
+    line-height: 1.8;
+  }
+  .proj-body > .lead:first-child { color: var(--ink); font-size: 1.16rem; }
+
+  .psec { margin-top: 2.6rem; }
+  .psec h2 {
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.05rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.28rem;
+    letter-spacing: -0.015em;
+  }
+  .psec p { margin-bottom: 1.05rem; color: var(--ink-2); font-weight: 300; font-size: 1.02rem; line-height: 1.8; }
+  .psec p:last-child { margin-bottom: 0; }
+
+  .deflist { margin-top: 1.2rem; border-top: 1px solid var(--rule); }
+  .defrow {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.4rem 1.4rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .defrow dt { color: var(--ink); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 0.15rem; }
+  .defrow dd { color: var(--ink-2); font-weight: 300; font-size: 0.98rem; line-height: 1.7; }
+
+  .status {
+    margin-top: 2.6rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--signal);
+    background: var(--card);
+  }
+  .status .tag { display: block; margin-bottom: 0.55rem; color: var(--ink-3); }
+  .status p { color: var(--ink-2); font-weight: 300; font-size: 1rem; line-height: 1.75; }
+
+  .related, .others { padding: 3rem 0 0; }
+  .olist { list-style: none; }
+  .olist a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rule);
+    transition: color 0.2s ease;
+  }
+  .olist a:hover { color: var(--signal); }
+  .oname { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -0.01em; }
+  .onote { grid-column: 1; color: var(--ink-3); font-weight: 300; font-size: 0.9rem; }
+  .oarrow { grid-column: 2; grid-row: 1; color: var(--ink-3); }
+
+  @media (max-width: 640px) {
+    .defrow { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+</style>

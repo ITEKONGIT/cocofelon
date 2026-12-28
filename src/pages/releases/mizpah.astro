@@ -1,0 +1,253 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { mizpahRelease as rel } from '../../data/releases';
+
+const mb = (b: number) => `${(b / 1024 / 1024).toFixed(2)} MB`;
+const released = new Date(rel.released_at).toISOString().split('T')[0];
+
+const win = rel.platforms.find((p) => p.os === 'windows');
+const lin = rel.platforms.find((p) => p.os === 'linux');
+const winMsi = win?.artifacts.find((a) => a.kind === 'installer');
+const linDeb = lin?.artifacts.find((a) => a.kind === 'installer');
+const allArtifacts = rel.platforms.flatMap((p) => p.artifacts);
+---
+
+<Layout
+  chapter="work"
+  showNext={false}
+  title="Mizpah — Download"
+  description={`Download Mizpah v${rel.version} for Windows and Linux — installers, portable archives, and SHA256 checksums.`}
+>
+  <article class="rel">
+    <a class="back mono" href="/projects/mizpah">← mizpah</a>
+
+    <header class="rel-head">
+      <p class="kicker mono">Release · v{rel.version} · {rel.channel}</p>
+      <h1>Download Mizpah</h1>
+      <p class="lede">{rel.summary}</p>
+      <div class="rel-actions">
+        {winMsi && (
+          <a class="btn btn-solid" href={winMsi.url}>Windows · MSI ↓</a>
+        )}
+        {linDeb && (
+          <a class="btn btn-solid" href={linDeb.url}>Linux · .deb ↓</a>
+        )}
+        <a class="btn" href={rel.notes_url} target="_blank" rel="noopener">Release notes ↗</a>
+      </div>
+    </header>
+
+    <div class="spec rel-spec">
+      <dl>
+        <div class="srow"><dt>Version</dt><dd>{rel.version} <span class="stamp">stable</span></dd></div>
+        <div class="srow"><dt>Released</dt><dd>{released}</dd></div>
+        <div class="srow"><dt>Platforms</dt><dd>Windows &amp; Linux · amd64</dd></div>
+        <div class="srow"><dt>Source</dt><dd>Private — this page is the distribution channel</dd></div>
+        <div class="srow"><dt>Manifest</dt><dd><a href={rel.manifest_url} target="_blank" rel="noopener">release-manifest.json ↗</a></dd></div>
+      </dl>
+    </div>
+
+    <section class="block" aria-labelledby="dl-title">
+      <div class="sec-head">
+        <h2 id="dl-title">Packages</h2>
+        <span class="count">{allArtifacts.length} downloads</span>
+      </div>
+      <div class="dl-grid">
+        {rel.platforms.map((p) => (
+          <div class="dl-card">
+            <div class="dl-card-head">
+              <h3>{p.label}</h3>
+              <span class="mono">{p.architecture}</span>
+            </div>
+            <ul class="dl-list">
+              {p.artifacts.map((a) => (
+                <li class="dl-row">
+                  <div class="dl-meta">
+                    <span class="dl-kind mono">{a.kind === 'installer' ? 'Installer' : 'Portable'}</span>
+                    <span class="dl-name">{a.name}</span>
+                    <span class="dl-size mono">{mb(a.size_bytes)}</span>
+                  </div>
+                  <div class="dl-acts">
+                    <a class="btn btn-solid" href={a.url}>Download ↓</a>
+                    <a class="btn" href={`${a.url}.sha256`} target="_blank" rel="noopener">SHA256 ↗</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="install-title">
+      <div class="sec-head">
+        <h2 id="install-title">Install</h2>
+        <span class="count">Two platforms</span>
+      </div>
+      <div class="install-grid">
+        <div>
+          <h3 class="mini-head mono">Windows</h3>
+          <pre><code>{`# Install the service and desktop app (elevated)
+msiexec /i mizpah-windows-amd64-${rel.version}.msi
+
+# Or run the portable build without installing
+tar -xzf mizpah-windows-amd64.tar.gz
+.\\Mizpah.exe`}</code></pre>
+        </div>
+        <div>
+          <h3 class="mini-head mono">Linux (Debian)</h3>
+          <pre><code>{`sudo dpkg -i mizpah_${rel.version}_amd64.deb
+systemctl status mizpah.service
+
+# Open the local console on demand
+/usr/bin/mizpah-open`}</code></pre>
+        </div>
+      </div>
+      <p class="note">
+        The installed service audits on loopback and binds to <code>127.0.0.1:8877</code> by default. Nothing is
+        exposed to the network — non-loopback binding is rejected. On Linux, run the service with elevated
+        privileges for complete PID and process attribution.
+      </p>
+    </section>
+
+    <section class="block" aria-labelledby="verify-title">
+      <div class="sec-head">
+        <h2 id="verify-title">Verify</h2>
+        <span class="count">SHA256</span>
+      </div>
+      <pre><code>{`# Linux / macOS
+sha256sum mizpah_${rel.version}_amd64.deb
+
+# Windows (PowerShell)
+Get-FileHash .\\mizpah-windows-amd64-${rel.version}.msi -Algorithm SHA256`}</code></pre>
+      <dl class="deflist">
+        {allArtifacts.map((a) => (
+          <div class="defrow">
+            <dt class="mono">{a.name}</dt>
+            <dd><code>{a.sha256}</code></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="included-title">
+      <div class="sec-head">
+        <h2 id="included-title">What's in this release</h2>
+        <span class="count">v{rel.version}</span>
+      </div>
+      <ul class="tick">
+        {rel.included.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="check-title">
+      <div class="sec-head">
+        <h2 id="check-title">Verification</h2>
+        <span class="count">Release evidence</span>
+      </div>
+      <ul class="tick">
+        {rel.verification.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <section class="others" aria-labelledby="more-title">
+      <div class="sec-head">
+        <h2 id="more-title">Read more</h2>
+      </div>
+      <ul class="olist">
+        <li>
+          <a href="/projects/mizpah">
+            <span class="oname">mizpah — the full write-up</span>
+            <span class="onote">How it works, what it watches, and where it stands.</span>
+            <span class="oarrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .back { display: inline-block; margin-bottom: 2rem; color: var(--ink-3); }
+  .back:hover { color: var(--signal); }
+
+  .rel-head { padding-bottom: 1.8rem; border-bottom: 2px solid var(--ink); }
+  .kicker { display: block; margin-bottom: 0.7rem; }
+  .rel-head h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5.6vw, 3.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .lede { margin-top: 1rem; max-width: 56ch; color: var(--ink-2); font-weight: 300; font-size: 1.05rem; line-height: 1.65; }
+  .rel-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+
+  .rel-spec { margin-top: 1.8rem; max-width: 640px; }
+  .rel-spec dd { display: flex; align-items: center; gap: 0.6rem; }
+
+  .block { padding: 2.8rem 0 0; }
+
+  .dl-grid { margin-top: 1.4rem; display: grid; gap: 1.2rem; }
+  .dl-grid > * { min-width: 0; }
+  .dl-card { border: 1px solid var(--rule-strong); background: var(--card); }
+  .dl-card-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+    padding: 0.7rem 1rem; border-bottom: 1px solid var(--rule-strong); background: var(--paper-2);
+  }
+  .dl-card-head h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; }
+  .dl-list { list-style: none; }
+  .dl-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 0.5rem 1.2rem; padding: 0.95rem 1rem; border-bottom: 1px solid var(--rule);
+  }
+  .dl-row:last-child { border-bottom: 0; }
+  .dl-meta { display: grid; gap: 0.2rem; min-width: 0; }
+  .dl-kind { color: var(--signal-ink); font-size: 0.58rem; }
+  .dl-name { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); overflow-wrap: anywhere; }
+  .dl-size { color: var(--ink-3); font-size: 0.62rem; }
+  .dl-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .dl-acts .btn { padding: 0.6rem 0.8rem; }
+
+  .install-grid { margin-top: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .install-grid > * { min-width: 0; }
+  .mini-head { display: block; color: var(--ink-3); margin-bottom: 0.6rem; }
+  .install-grid pre {
+    padding: 1.1rem 1.2rem; background: var(--ink); color: #e8e8e6; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; border-top: 2px solid var(--signal);
+  }
+  .install-grid pre code { font-family: inherit; }
+  .note { margin-top: 1.2rem; max-width: 72ch; color: var(--ink-2); font-weight: 300; font-size: 0.95rem; line-height: 1.75; }
+  .note code { font-family: var(--font-mono); font-size: 0.82em; background: var(--paper-2); border: 1px solid var(--rule); padding: 0.1rem 0.35rem; }
+
+  .block > pre {
+    margin-top: 1.4rem; padding: 1.1rem 1.2rem; background: var(--ink); color: #e8e8e6; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; border-top: 2px solid var(--signal);
+  }
+  .block > pre code { font-family: inherit; }
+
+  .deflist { margin-top: 1.4rem; border-top: 1px solid var(--rule); }
+  .defrow { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.3rem 1.2rem; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+  .defrow dt { color: var(--ink); font-size: 0.7rem; overflow-wrap: anywhere; }
+  .defrow dd code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2); overflow-wrap: anywhere; }
+
+  .tick { list-style: none; margin-top: 1.2rem; border-top: 1px solid var(--rule); }
+  .tick li { position: relative; padding: 0.8rem 0 0.8rem 1.6rem; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-weight: 300; font-size: 0.98rem; line-height: 1.6; }
+  .tick li::before { content: "—"; position: absolute; left: 0; color: var(--signal); font-family: var(--font-mono); }
+
+  .others { padding: 3rem 0 0; }
+  .olist { list-style: none; }
+  .olist a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.4rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); transition: color 0.2s ease; }
+  .olist a:hover { color: var(--signal); }
+  .oname { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -0.01em; }
+  .onote { grid-column: 1; color: var(--ink-3); font-weight: 300; font-size: 0.9rem; }
+  .oarrow { grid-column: 2; grid-row: 1; color: var(--ink-3); }
+
+  @media (min-width: 760px) {
+    .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .install-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .dl-row { grid-template-columns: 1fr; }
+    .defrow { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+</style>

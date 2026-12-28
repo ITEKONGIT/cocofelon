@@ -52,15 +52,18 @@ function validatePost(filePath) {
   if (!data.slug || String(data.slug).trim() === '') errors.push(`${filePath}: missing slug.`);
   if (data.slug === 'untitled') errors.push(`${filePath}: unsafe slug "untitled".`);
   if (!data.date || String(data.date).includes('undefined')) errors.push(`${filePath}: missing valid date.`);
-  if (!data.description || String(data.description).trim() === '') errors.push(`${filePath}: missing description.`);
   if (!data.category) errors.push(`${filePath}: missing category.`);
   if (!allowedCategories.has(data.category)) {
     errors.push(`${filePath}: category must be one of ${[...allowedCategories].join(', ')}.`);
   }
   if (data.tags !== undefined && !Array.isArray(data.tags)) errors.push(`${filePath}: tags must be an array.`);
   if (!['published', 'draft', undefined].includes(data.status)) errors.push(`${filePath}: status must be published or draft.`);
+  if (data.part !== undefined && !data.series) errors.push(`${filePath}: "part" is set but "series" is missing.`);
 
   if (status === 'published') {
+    if (!data.description || String(data.description).trim() === '') {
+      errors.push(`${filePath}: published post is missing a description.`);
+    }
     if (body.includes('[image:')) errors.push(`${filePath}: published post contains unresolved [image:] placeholder.`);
     if (body.includes('[code:')) errors.push(`${filePath}: published post contains unresolved [code:] placeholder.`);
   }

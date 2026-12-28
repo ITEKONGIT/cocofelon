@@ -1,0 +1,27 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  items: Project[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="wtable">
+  {items.map((project) => (
+    <li>
+      <a class="wrow" href={`/projects/${project.slug}`}>
+        <span>
+          <span class="pname">{project.name}</span>
+          <span class="pnote">{project.note}</span>
+        </span>
+        <span class="project-meta">
+          <span>{project.language}</span>
+          <span>{project.role}</span>
+        </span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </li>
+  ))}
+</ul>

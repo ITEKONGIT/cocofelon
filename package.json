@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "npm run validate:content && astro build",
     "import:posts": "node scripts/transpose.js",
+    "new:post": "node scripts/new-post.js",
     "validate:content": "node scripts/content-validator.js",
     "lint": "eslint src/**/*.ts"
   },

@@ -1,31 +1,117 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PageShell from '../../components/system/PageShell.astro';
-import Badge from '../../components/system/Badge.astro';
 ---
 
-<Layout>
-  <PageShell class="capabilities-shell">
-    <header class="page-header"><Badge tone="accent">Capabilities</Badge><h1>Engineering depth with a security habit.</h1><p class="intro">The useful version of my skill set is not a list of impressive words. It is the ability to move from a financial workflow or application boundary down to the code, identity, and state that make it work.</p></header>
-    <div class="capability-list">
-      <article><span class="number">01</span><div><h2>Software and systems</h2><p>Python, TypeScript, C++, APIs, automation, local tooling, system behavior, and the engineering decisions that make software maintainable.</p></div></article>
-      <article><span class="number">02</span><div><h2>Application security</h2><p>Authentication, authorization, business logic, API abuse paths, state manipulation, IDOR, SSRF, and the gaps that appear between features.</p></div></article>
-      <article><span class="number">03</span><div><h2>Fintech and finance systems</h2><p>Transactions, account state, limits, ledgers, roles, sessions, and the trust boundaries that matter when software handles money.</p></div></article>
-      <article><span class="number">04</span><div><h2>Offensive research</h2><p>Windows internals, C/C++ research, malware analysis, evasion concepts, cloud identity, and controlled exploit development for authorized work.</p></div></article>
-      <article><span class="number">05</span><div><h2>Writing and mentorship</h2><p>Turning technical findings into clear notes, useful remediation, and practical learning for engineers who want to understand the system beneath the tool.</p></div></article>
+<Layout chapter="method" title="Method — COCOFELON" description="How I work and what I bring: offensive security as systems engineering — depth, built tooling, reasoning over checklists, and the real API and cloud attack surface.">
+  <section class="hero" aria-labelledby="method-title">
+    <p class="eyebrow"><span class="no">04</span><span class="sep">/</span>Method — How I work</p>
+    <h1 id="method-title">Understand the ecosystem. Question everything.</h1>
+    <div class="hero-grid">
+      <div class="hero-lead">
+        <p class="hero-copy">
+          People ask how I hunt a particular class of bug, and the honest answer is that there is no fixed
+          pattern. What I do best is understand the ecosystem running behind the scenes — then interrogate
+          every assumption inside it.
+        </p>
+      </div>
     </div>
-  </PageShell>
+  </section>
+
+  <section class="block" aria-labelledby="how-title">
+    <div class="sec-head">
+      <h2 id="how-title">How I work</h2>
+      <span class="count">Five moves</span>
+    </div>
+    <p class="method-lede">
+      My method is less a checklist than a way of looking: start wide, map how the thing actually runs, and
+      narrow only when the evidence points somewhere.
+    </p>
+    <div class="method-grid">
+      <div class="mstep"><span class="n">01</span><div><h3>Read the stack</h3><p>What framework is it using, and which version? What libraries are available to me? Versions and dependencies are the first facts, and they set the boundary of what is even possible.</p></div></div>
+      <div class="mstep"><span class="n">02</span><div><h3>Find where it lives</h3><p>A VPS exposed directly, or cloaked behind Cloudflare? Which domains, subdomains, and URLs does it actually talk to? The deployment tells you what the code alone cannot.</p></div></div>
+      <div class="mstep"><span class="n">03</span><div><h3>Follow the function</h3><p>What is it communicating with, and what logic makes that function stand? Can any of it be abused? Are any keys passed along inside requests? Functions are where intent meets data.</p></div></div>
+      <div class="mstep"><span class="n">04</span><div><h3>Test, don't hypothesise</h3><p>I don't bury the work in "an attacker could" speculation. I push for scope that allows minimally invasive testing at a small scale first, then widen it as the evidence accumulates.</p></div></div>
+      <div class="mstep"><span class="n">05</span><div><h3>Connect the dots</h3><p>Patterns across those observations turn ordinary functions into pivotal points — and pivotal points are where bugs surface.</p></div></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="cap-title">
+    <div class="sec-head">
+      <h2 id="cap-title">Capabilities</h2>
+      <span class="count">Six signatures</span>
+    </div>
+    <p class="method-lede">
+      The difference isn't a longer tool list. It's the direction of travel — downward, into how systems
+      actually work. I build the systems I break, reason about them instead of checking boxes, and write
+      down what I learn so the understanding survives.
+    </p>
+    <div class="caplist">
+      <article class="caprow">
+        <h3>Depth over breadth — I push downward</h3>
+        <p>I don't work at the abstraction layer where most people are comfortable. I go down into operating systems, memory, execution flow, and detection logic, because that is where understanding stops being theoretical and becomes actionable. Security systems aren't magic — they are probabilistic engines making trade-offs under incomplete visibility, and I treat them as engineering.</p>
+        <p class="proof mono">Evidence: <a href="/projects/beulah-intrusion">Beulah</a> · <a href="/projects/watchman">Watchman</a> · <a href="/blog/sneaky-shellcode-shenanigans">Sneaky Shellcode</a></p>
+      </article>
+      <article class="caprow">
+        <h3>Build, don't just run</h3>
+        <p>I don't treat tools as black boxes. I want to know how they collect data, what assumptions they encode, and where they produce false confidence — so I build my own: recon frameworks instead of one-off scripts, structured parsers instead of copy-paste grep. Composable, inspectable, adaptable, and local-first by default, so sensitive context never leaves the machine for convenience.</p>
+        <p class="proof mono">Evidence: <a href="/projects/mizpah">Mizpah</a> · <a href="/projects/sheila">sSheila</a> · <a href="/projects/gate">Gate</a> · <a href="/projects/jericho">Jericho</a> · <a href="/projects/lyr">Lyr</a></p>
+      </article>
+      <article class="caprow">
+        <h3>Reasoning over checklists</h3>
+        <p>I don't start from the OWASP Top 10. I start from trust boundaries and ask where they leak — authentication and authorization flow mismatches, and data exposure paths that compound into real impact. Vulnerabilities have structure; learning the structure beats memorising the categories.</p>
+        <p class="proof mono">Evidence: <a href="/blog/i-hate-owasp">I HATE OWASP</a> · <a href="/blog/i-hacked-a-bank">Bank Hack</a></p>
+      </article>
+      <article class="caprow">
+        <h3>The API is the real attack surface</h3>
+        <p>Most modern systems don't fail at the UI — they fail at the API, where trust boundaries are thinner and assumptions are easier to violate. REST, GraphQL, and hybrid APIs; spec parsing to separate intended behavior from actual; client-side analysis to uncover hidden endpoints, tokens, and implicit trust.</p>
+        <p class="proof mono">Evidence: <a href="/blog/apis-friend-or-foe">APIs: Friend or Foe</a> · <a href="/blog/osint-techniques">OSINT Techniques</a></p>
+      </article>
+      <article class="caprow">
+        <h3>Follow the compounding failure</h3>
+        <p>A tiny input-validation slip in a server-side fetch can become a full cloud identity compromise — SSRF into instance metadata, then an IAM role. I trace how small assumptions chain into catastrophic impact, prove it at miniature scale first, and widen only as the evidence earns it.</p>
+        <p class="proof mono">Evidence: <a href="/blog/cwl-cloud-breaker">CWL Cloud Breaker</a></p>
+      </article>
+      <article class="caprow">
+        <h3>I write to think</h3>
+        <p>My blog is not marketing — it is knowledge compression. If I can't explain something clearly, I don't understand it yet. Writing is how I validate understanding, expose weak mental models, and force precision.</p>
+        <p class="proof mono">Evidence: <a href="/blog/lyr-architecture-perception-engine">Lyr</a> · <a href="/blog/jericho-personal-security-toolkit-architecture">Jericho</a> · <a href="/blog/shellvault-architecture-secure-access">ShellVault</a></p>
+      </article>
+    </div>
+    <p class="creed">The underlying infrastructure matters as much as the code. <b>Question everything.</b></p>
+  </section>
 </Layout>
 
 <style>
-  .capabilities-shell { max-width: 980px; }
-  .page-header { max-width: 780px; padding: 1.5rem 0 3rem; }
-  h1 { margin-top: 1rem; color: var(--text); font-size: clamp(2.3rem, 10vw, 5rem); line-height: 1; letter-spacing: 0; }
-  .intro, article p { margin-top: 1rem; color: var(--text-muted); font-size: 0.96rem; font-weight: 300; line-height: 1.8; }
-  .capability-list { border-top: 1px solid var(--border-muted); }
-  article { display: grid; grid-template-columns: 2rem 1fr; gap: 0.8rem; padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--border-muted); }
-  .number { color: var(--accent); font: 0.6rem 'JetBrains Mono', monospace; }
-  h2 { color: var(--text); font-size: 1.2rem; line-height: 1.2; letter-spacing: 0; }
-  article p { max-width: 680px; font-size: 0.88rem; }
-  @media (min-width: 700px) { .page-header { padding-top: 4rem; padding-bottom: 5rem; } article { grid-template-columns: 150px minmax(0, 680px); gap: 2rem; padding: 1.5rem 0 2rem; } }
+  .block { padding: 3rem 0 0; }
+  .method-lede { margin-top: 1.4rem; max-width: 68ch; color: var(--ink-2); font-weight: 300; font-size: 1rem; line-height: 1.75; }
+  .creed {
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 2px solid var(--ink);
+    max-width: 60ch;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--ink-2);
+  }
+  .creed b { color: var(--signal-ink); font-weight: 700; }
+  .caplist { margin-top: 1.6rem; border-top: 1px solid var(--rule-strong); counter-reset: cap; }
+  .caprow { padding: 1.4rem 0; border-bottom: 1px solid var(--rule); }
+  .caprow h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.18rem; letter-spacing: -0.01em; }
+  .caprow h3::before {
+    counter-increment: cap;
+    content: "0" counter(cap);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    color: var(--signal);
+    letter-spacing: 0.08em;
+    margin-right: 0.7rem;
+  }
+  .caprow p { color: var(--ink-2); font-weight: 300; font-size: 0.98rem; line-height: 1.7; margin-top: 0.4rem; max-width: 74ch; }
+  .proof { margin-top: 0.7rem; font-size: 0.6rem; color: var(--ink-3); }
+  .proof a { color: var(--signal-ink); }
+  .proof a:hover { color: var(--signal); }
 </style>

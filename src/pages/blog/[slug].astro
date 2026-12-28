@@ -12,46 +12,28 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const categoryLabels = {
-  security: 'Security',
-  engineering: 'Engineering',
-  fintech: 'Fintech',
-  ai: 'AI + tooling',
-  notes: 'Notes',
-};
 
-// Helper to reliably format the date
-const formatDate = (dateInput) => {
-  if (!dateInput) return '';
-  const d = new Date(dateInput);
-  if (isNaN(d.getTime())) return String(dateInput); // Fallback if invalid date
-  return d.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
+const labels: Record<string, string> = {
+  security: 'Security', engineering: 'Engineering', fintech: 'Fintech', ai: 'AI + tooling', notes: 'Notes',
+};
+const fmt = (d: any) => {
+  const x = new Date(d);
+  return isNaN(x.getTime()) ? String(d) : x.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 };
 ---
 
-<Layout>
-  <article class="transmission">
-    
-    <a href="/blog" class="post-back">← Writing</a>
+<Layout chapter="writing" title={`${post.data.title} — COCOFELON`} description={post.data.description}>
+  <article class="post">
+    <a class="back mono" href="/blog">← Writing</a>
 
-    <header class="post-header">
-      <h1 class="post-title">{post.data.title}</h1>
-      <div class="post-meta">
-        <span class="post-date">{formatDate(post.data.date)}</span>
-        <span class="post-category">{categoryLabels[post.data.category]}</span>
-        {post.data.series && (
-          <span class="post-series">{post.data.series}{post.data.part ? ` · Part ${post.data.part}` : ''}</span>
-        )}
-        {post.data.difficulty && (
-          <span class="post-difficulty">{post.data.difficulty}</span>
-        )}
-        {post.data.tags && post.data.tags.map((tag: string) => (
-          <span class="post-tag">{tag}</span>
-        ))}
+    <header class="post-head">
+      <h1>{post.data.title}</h1>
+      <div class="post-meta mono">
+        <span class="date">{fmt(post.data.date)}</span>
+        <span>{labels[post.data.category]}</span>
+        {post.data.series && <span>{post.data.series}{post.data.part ? ` — Part ${post.data.part}` : ''}</span>}
+        {post.data.tags && post.data.tags.slice(0, 3).map((tag: string) => <span class="tag">{tag}</span>)}
+        {post.data.tags && post.data.tags.length > 3 && <span class="tag more">+{post.data.tags.length - 3}</span>}
       </div>
     </header>
 
@@ -59,519 +41,49 @@ const formatDate = (dateInput) => {
       <Content />
     </div>
 
-    {post.data.series && (
-      <nav class="series-nav">
-        <p class="series-nav-title">This article is part of <span>{post.data.series}</span></p>
-        </nav>
-    )}
-
-    <footer class="post-footer">
-      <div class="author-box">
-        <div class="author-avatar">EA</div>
-        <div class="author-info">
+    <footer class="post-foot">
+      <div class="author">
+        <div class="avatar">EA</div>
+        <div>
           <h4>Emmanuel Awe</h4>
           <p>Software engineer and security researcher writing from the systems I build, test, and study.</p>
-          <div class="author-links">
+          <div class="links">
             <a href="mailto:hello@cocofelon.lol">Email</a>
             <a href="https://github.com/ITEKONGIT" target="_blank" rel="noopener">GitHub</a>
           </div>
         </div>
       </div>
     </footer>
-
   </article>
 </Layout>
 
 <style>
-  /* ============================================================
-     TRANSMISSION CONTAINER
-     ============================================================ */
-  .transmission {
-    min-height: 100vh;
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 7rem 2rem 4rem;
-    position: relative;
-    z-index: 10;
-  }
-
-  /* ============================================================
-     BACK LINK
-     ============================================================ */
-  .post-back {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(0, 240, 255, 0.5);
-    text-decoration: none;
-    display: inline-block;
-    margin-bottom: 2rem;
-    transition: color 0.3s;
-  }
-  .post-back:hover { color: var(--cyan); }
-
-  /* ============================================================
-     POST HEADER
-     ============================================================ */
-  .post-header {
-    margin-bottom: 3rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    padding-bottom: 2rem;
-  }
-
-  .post-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
+  .post { max-width: 780px; }
+  .back { display: inline-block; margin-bottom: 2rem; color: var(--ink-3); }
+  .back:hover { color: var(--signal); }
+  .post-head { padding-bottom: 1.6rem; border-bottom: 2px solid var(--ink); margin-bottom: 2.4rem; }
+  .post-head h1 {
+    font-family: var(--font-display);
     font-weight: 800;
-    line-height: 1.1;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.04;
     letter-spacing: -0.03em;
-    margin-bottom: 1rem;
-    color: var(--stardust);
   }
-
-  .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.12em;
-    color: var(--ash);
+  .post-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.1rem; color: var(--ink-3); }
+  .post-meta .date { color: var(--signal); }
+  .post-meta .tag { border: 1px solid var(--rule-strong); padding: 0.15rem 0.45rem; font-size: 0.55rem; }
+  .post-foot { margin-top: 4rem; padding-top: 1.6rem; border-top: 1px solid var(--rule-strong); }
+  .author { display: flex; gap: 1.1rem; align-items: center; }
+  .avatar {
+    width: 52px; height: 52px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--font-display); font-weight: 800; font-size: 1.2rem;
   }
-
-  .post-date { color: var(--cyan); }
-
-  .post-category {
-    color: var(--cyan);
-    text-transform: uppercase;
-  }
-  
-  .post-series { 
-    color: rgba(168, 85, 247, 0.7); 
-  }
-
-  .post-difficulty {
-    padding: 0.1rem 0.5rem;
-    border: 1px solid rgba(0, 240, 255, 0.15);
-    font-size: 0.55rem;
-  }
-
-  .post-tag {
-    padding: 0.1rem 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    font-size: 0.55rem;
-    color: var(--ash);
-    opacity: 0.6;
-  }
-
-  /* ============================================================
-     PROSE — ENRICHED TYPOGRAPHY
-     ============================================================ */
-  .prose {
-    font-family: 'Lexend', sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.85;
-    color: #cbd5e1;
-    font-weight: 300;
-  }
-
-  .prose h2 {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.85rem;
-    font-weight: 700;
-    color: var(--stardust);
-    margin: 3rem 0 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(0, 240, 255, 0.15);
-  }
-
-  .prose h3 {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--cyan);
-    margin: 2.5rem 0 0.75rem;
-  }
-
-  .prose h4 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    color: var(--stardust);
-    margin: 1.5rem 0 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  .prose p {
-    margin-bottom: 1.5rem;
-  }
-
-  .prose .article-figure {
-    margin: 2.5rem auto;
-    text-align: center;
-  }
-
-  .prose .article-figure img {
-    display: block;
-    width: min(100%, 720px);
-    max-height: 620px;
-    margin: 0 auto;
-    object-fit: contain;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(0, 0, 0, 0.28);
-  }
-
-  .prose .article-figure-gif img {
-    width: min(100%, 520px);
-  }
-
-  .prose .article-figure-queue {
-    max-width: 680px;
-    padding: 0.75rem;
-    border: 1px solid rgba(0, 216, 232, 0.18);
-    background: rgba(5, 6, 8, 0.72);
-  }
-
-  .prose .article-figure-queue img {
-    width: 100%;
-    max-height: 470px;
-    object-fit: contain;
-    border: 0;
-  }
-
-  .prose .article-figure figcaption {
-    max-width: 620px;
-    margin: 0.75rem auto 0;
-    color: var(--text-faint);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    line-height: 1.6;
-  }
-
-  .prose strong {
-    color: var(--stardust);
-    font-weight: 600;
-  }
-
-  .prose em {
-    color: var(--cyan);
-    font-style: italic;
-  }
-
-  .prose a {
-    color: var(--cyan);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.3s;
-  }
-  .prose a:hover { color: #fff; }
-
-  /* Blockquotes */
-  .prose blockquote {
-    margin: 2rem 0;
-    padding: 1.25rem 1.5rem;
-    background: rgba(0, 240, 255, 0.03);
-    border-left: 3px solid var(--cyan);
-    font-style: italic;
-    color: var(--ash);
-  }
-
-  /* Inline code */
-  .prose code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    background: rgba(0, 240, 255, 0.08);
-    color: var(--cyan);
-    padding: 0.15rem 0.4rem;
-    border-radius: 2px;
-  }
-
-  /* Code blocks — with terminal-style header */
-  .prose pre {
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 0;
-    padding: 0;
-    margin: 2rem 0;
-    overflow: hidden;
-  }
-
-  .prose pre code {
-    display: block;
-    padding: 1.5rem;
-    background: none;
-    color: #cbd5e1;
-    font-size: 0.85rem;
-    line-height: 1.7;
-    overflow-x: auto;
-  }
-
-  /* Attempt to detect language from class and add header — 
-     this works if code fences have language */
-  .prose pre[class*="language-"]::before,
-  .prose pre code[class*="language-"] {
-    /* handled by code's class */
-  }
-
-  /* For code blocks generated by markdown, we add a subtle top border accent */
-  .prose pre {
-    position: relative;
-    border-top: 1px solid rgba(0, 240, 255, 0.2);
-  }
-
-  /* Lists */
-  .prose ul, .prose ol {
-    margin: 1.5rem 0;
-    padding-left: 1.5rem;
-  }
-
-  .prose li {
-    margin-bottom: 0.5rem;
-    color: #cbd5e1;
-  }
-
-  .prose li::marker {
-    color: var(--cyan);
-  }
-
-  /* Tables */
-  .prose table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 2rem 0;
-  }
-
-  .prose th {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--cyan);
-    padding: 0.75rem 1rem;
-    text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(0, 0, 0, 0.3);
-  }
-
-  .prose td {
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    font-size: 0.9rem;
-    color: #cbd5e1;
-  }
-
-  /* Images */
-  .prose img {
-    max-width: 100%;
-    height: auto;
-    margin: 2rem 0;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  /* Redacted text */
-  .prose .redacted {
-    background: rgba(255, 255, 255, 0.05);
-    color: transparent;
-    padding: 0.1rem 0.3rem;
-    cursor: pointer;
-    transition: color 0.3s;
-    user-select: none;
-  }
-  .prose .redacted:hover {
-    color: var(--stardust);
-    background: rgba(0, 240, 255, 0.1);
-  }
-
-  /* ============================================================
-     CALLOUT BOXES (custom classes from old site)
-     ============================================================ */
-  .prose .callout {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.05), rgba(0, 240, 255, 0.02));
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    padding: 1.5rem;
-    margin: 2rem 0;
-  }
-
-  .prose .callout-danger {
-    background: linear-gradient(135deg, rgba(255, 107, 157, 0.08), rgba(255, 107, 157, 0.02));
-    border-color: rgba(255, 107, 157, 0.3);
-  }
-
-  .prose .callout-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--cyan);
-    margin-bottom: 0.75rem;
-  }
-
-  .prose .callout-danger .callout-title {
-    color: #ff6b9d;
-  }
-
-  /* ============================================================
-     SEVERITY BADGES
-     ============================================================ */
-  .prose .severity {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    padding: 0.15rem 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .prose .severity-critical {
-    background: linear-gradient(135deg, #ff4757, #ff6b9d);
-    color: white;
-  }
-
-  .prose .severity-high {
-    background: linear-gradient(135deg, #ff6b9d, #a855f7);
-    color: white;
-  }
-
-  .prose .severity-medium {
-    background: linear-gradient(135deg, #a855f7, #00d4ff);
-    color: white;
-  }
-
-  /* ============================================================
-     VULNERABILITY CARDS
-     ============================================================ */
-  .prose .vuln-card {
-    background: rgba(2, 2, 8, 0.45);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    padding: 1.5rem;
-    margin: 1.5rem 0;
-  }
-
-  .prose .vuln-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  .prose .vuln-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--stardust);
-  }
-
-  /* ============================================================
-     SERIES NAVIGATION
-     ============================================================ */
-  .series-nav {
-    margin: 3rem 0;
-    padding: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    background: rgba(2, 2, 8, 0.3);
-    backdrop-filter: blur(12px);
-  }
-
-  .series-nav-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--ash);
-    margin-bottom: 0.5rem;
-  }
-
-  .series-nav-title span {
-    color: var(--cyan);
-  }
-
-  /* ============================================================
-     ARTICLE FOOTER — AUTHOR BOX
-     ============================================================ */
-  .post-footer {
-    margin-top: 5rem;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .author-box {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.5rem;
-    background: rgba(2, 2, 8, 0.45);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
-
-  .author-avatar {
-    width: 56px;
-    height: 56px;
-    background: linear-gradient(135deg, var(--cyan), rgba(0, 240, 255, 0.3));
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Syne', sans-serif;
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #030305;
-    flex-shrink: 0;
-  }
-
-  .author-info h4 {
-    font-family: 'Syne', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--stardust);
-    margin-bottom: 0.25rem;
-  }
-
-  .author-info p {
-    font-family: 'Lexend', sans-serif;
-    font-size: 0.75rem;
-    color: var(--ash);
-    margin: 0 0 0.5rem 0;
-    line-height: 1.5;
-    font-weight: 300;
-    font-style: italic;
-  }
-
-  .author-links {
-    display: flex;
-    gap: 1rem;
-  }
-
-  .author-links a {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--cyan);
-    text-decoration: none;
-    transition: color 0.3s;
-  }
-
-  .author-links a:hover {
-    color: #fff;
-  }
-
-  /* ============================================================
-     RESPONSIVE
-     ============================================================ */
-  @media (max-width: 768px) {
-    .transmission {
-      padding: 5rem 1.25rem 3rem;
-    }
-    .author-box {
-      flex-direction: column;
-      text-align: center;
-    }
-  }
+  .author h4 { font-family: var(--font-display); font-weight: 600; font-size: 1rem; }
+  .author p { color: var(--ink-2); font-weight: 300; font-size: 0.82rem; margin-top: 0.2rem; max-width: 48ch; }
+  .author .links { display: flex; gap: 1rem; margin-top: 0.5rem; }
+  .author .links a { font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--signal-ink); }
+  .author .links a:hover { color: var(--signal); }
+  @media (max-width: 600px) { .author { flex-direction: column; align-items: flex-start; } }
 </style>

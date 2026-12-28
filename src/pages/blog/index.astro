@@ -2,315 +2,232 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
-const allPosts = await getCollection('blog', ({ data }) => data.status !== 'draft');
+const all = await getCollection('blog', ({ data }) => data.status !== 'draft');
+const posts = all.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 
-// Sort by date descending
-const posts = allPosts.sort((a, b) => {
-  return new Date(b.data.date || 0).getTime() - new Date(a.data.date || 0).getTime();
-});
-
-const categoryOptions = [
-  { key: 'all', label: 'All writing' },
+const categories = [
+  { key: 'all', label: 'All' },
   { key: 'security', label: 'Security' },
   { key: 'engineering', label: 'Engineering' },
   { key: 'fintech', label: 'Fintech' },
   { key: 'ai', label: 'AI + tooling' },
   { key: 'notes', label: 'Notes' },
 ];
-
-const categoryLabels: Record<string, string> = {
-  security: 'Security',
-  engineering: 'Engineering',
-  fintech: 'Fintech',
-  ai: 'AI + tooling',
-  notes: 'Notes',
+const labels: Record<string, string> = {
+  security: 'Security', engineering: 'Engineering', fintech: 'Fintech', ai: 'AI + tooling', notes: 'Notes',
 };
+const countFor = (k: string) => k === 'all' ? posts.length : posts.filter((p) => p.data.category === k).length;
+const fmt = (d: any) => { const x = new Date(d); return isNaN(x.getTime()) ? String(d) : x.toISOString().split('T')[0]; };
+const rt = (p: any) => Math.max(1, Math.round(((p.body || '').split(/\s+/).length) / 200));
 
-const countFor = (category: string) => category === 'all'
-  ? posts.length
-  : posts.filter((post) => post.data.category === category).length;
+const featured = posts.filter((p) => p.data.featured).slice(0, 4);
 
-// Standardize the archive date format to YYYY-MM-DD
-const formatArchiveDate = (dateInput: any) => {
-  if (!dateInput) return '—';
-  const d = new Date(dateInput);
-  if (isNaN(d.getTime())) return String(dateInput);
-  return d.toISOString().split('T')[0];
+// Group posts that belong to a named series (two or more published parts)
+const seriesBlurbs: Record<string, string> = {
+  'Repository Architecture':
+    'Deep dives into the systems I build — the topology, the trade-offs, and why the design is what it is.',
+  'Bank Hack': 'Notes from an authorised assessment of a banking application, finding by finding.',
 };
+const seriesMap = new Map<string, typeof posts>();
+for (const p of posts) {
+  const s = p.data.series;
+  if (!s) continue;
+  if (!seriesMap.has(s)) seriesMap.set(s, [] as any);
+  seriesMap.get(s)!.push(p);
+}
+const series = [...seriesMap.entries()]
+  .filter(([, items]) => items.length >= 2)
+  .map(([name, items]) => ({
+    name,
+    blurb: seriesBlurbs[name] ?? '',
+    parts: [...items].sort((a, b) => Number(a.data.part ?? 0) - Number(b.data.part ?? 0)),
+  }));
 ---
 
-<Layout>
-  <div class="archive">
-    <header class="archive-header">
-      <p class="archive-tag">Emmanuel Awe / writing</p>
-      <h1 class="archive-title">Notes from the work.</h1>
-      <p class="archive-sub">Security, software, finance systems, and the lessons that only show up after building.</p>
-    </header>
+<Layout chapter="writing" title="Writing — COCOFELON" description="Security, software, and finance systems — the write-ups and lessons that only show up after building.">
+  <section class="hero" aria-labelledby="writing-title">
+    <p class="eyebrow"><span class="no">03</span><span class="sep">/</span>Writing — Field notes</p>
+    <h1 id="writing-title">Notes from the work.</h1>
+    <div class="hero-grid">
+      <div class="hero-lead">
+        <p class="hero-copy">
+          Not marketing — knowledge compression. Security, software, finance systems, and the lessons that
+          only show up after building. If I can't explain it clearly, I don't understand it yet.
+        </p>
+      </div>
+    </div>
+  </section>
 
-    <div class="archive-filters" id="filters" aria-label="Filter writing by category">
-      {categoryOptions.map((category) => (
-        <button class:list={['filter-btn', category.key === 'all' && 'active']} data-filter={category.key} type="button" aria-pressed={category.key === 'all'}>
-          <span>{category.label}</span><small>{countFor(category.key)}</small>
+  {featured.length > 0 && (
+    <section class="block" aria-labelledby="start-title">
+      <div class="sec-head">
+        <h2 id="start-title">Start here</h2>
+        <span class="count">Selected</span>
+      </div>
+      <div class="feat-grid">
+        {featured.map((p: any) => (
+          <a class="feat" href={`/blog/${p.data.slug}`}>
+            <span class="feat-cat mono">{labels[p.data.category]}</span>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.description}</p>
+            <span class="feat-meta mono">{fmt(p.data.date)} · {rt(p)} min read</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {series.length > 0 && (
+    <section class="block" aria-labelledby="series-title">
+      <div class="sec-head">
+        <h2 id="series-title">Series</h2>
+        <span class="count">Running threads</span>
+      </div>
+      <div class="series-grid">
+        {series.map((s) => (
+          <div class="serie">
+            <h3>{s.name}</h3>
+            {s.blurb && <p class="serie-blurb">{s.blurb}</p>}
+            <ol class="serie-parts">
+              {s.parts.map((p: any) => (
+                <li>
+                  <a href={`/blog/${p.data.slug}`}>
+                    <span class="part-n mono">{p.data.part ? `Part ${p.data.part}` : '—'}</span>
+                    <span class="part-t">{p.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="block" aria-labelledby="archive-title">
+    <div class="sec-head">
+      <h2 id="archive-title">Archive</h2>
+      <span class="count" id="archive-count" role="status">{posts.length} published</span>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="Filter writing by category" hidden>
+      {categories.map((c) => (
+        <button class:list={['fbtn', c.key === 'all' && 'active']} data-filter={c.key} type="button" aria-pressed={c.key === 'all'}>
+          {c.label}<span class="fcount">{countFor(c.key)}</span>
         </button>
       ))}
     </div>
 
-    <div class="archive-table" id="archive-table">
-      {posts.map((post: any) => (
+    <div class="wlist" id="archive">
+      {posts.map((post) => (
         <a
+          class="witem"
           href={`/blog/${post.data.slug}`}
-          class="archive-row"
-          data-category={[post.data.category, ...(post.data.tags || [])].join('|')}
+          data-category={post.data.category}
         >
-          <span class="row-date">{formatArchiveDate(post.data.date)}</span>
-          <span class="row-title">{post.data.title}</span>
-          <span class="row-tags">
-            {[categoryLabels[post.data.category], ...(post.data.tags || [])].join(' · ')}
-          </span>
-          <span class="row-arrow">→</span>
+          <span class="date">{fmt(post.data.date)} · {rt(post)} min</span>
+          <span class="title">{post.data.title}</span>
+          <span class="cat">{labels[post.data.category]}</span>
         </a>
       ))}
     </div>
-
-    <div class="archive-empty" id="archive-empty" style="display:none;">
-      <p>No transmissions match this filter.</p>
-    </div>
-  </div>
+    <p class="empty" id="empty" hidden>No articles in this category.</p>
+  </section>
 </Layout>
 
 <style>
-  .archive {
-    min-height: 100vh;
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 5.25rem 0.75rem 4rem;
-    position: relative;
-    z-index: 10;
-  }
+  .block { padding: 2.6rem 0 0; }
 
-  .archive-header {
-    margin-bottom: 2.5rem;
-  }
-
-  .archive-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    color: var(--cyan);
-    margin-bottom: 1rem;
-  }
-
-  .archive-title {
-    font-family: 'Syne', sans-serif;
-    font-size: clamp(2.3rem, 10vw, 5rem);
-    font-weight: 800;
-    letter-spacing: 0;
-    margin-bottom: 0.5rem;
-    color: var(--stardust);
-  }
-
-  .archive-sub {
-    font-family: 'Lexend', sans-serif;
-    font-size: 0.95rem;
-    color: var(--ash);
-    font-weight: 300;
-    max-width: 620px;
-  }
-
-  /* Filters */
-  .archive-filters {
-    display: flex;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-    padding: 0.8rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  }
-
-  .filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.58rem;
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
-    min-height: 2.35rem;
-    padding: 0.55rem 0.75rem;
-    background: transparent;
-    border: 1px solid var(--border-muted);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-
-  .filter-btn.active,
-  .filter-btn:hover {
-    border-color: var(--accent-border);
-    color: var(--accent-strong);
-    background: var(--accent-soft);
-  }
-
-  .filter-btn small { color: var(--text-faint); font-size: 0.55rem; letter-spacing: 0; }
-  .filter-btn.active small, .filter-btn:hover small { color: var(--accent-strong); }
-
-  /* Table */
-  .archive-table {
+  /* start here */
+  .feat-grid { margin-top: 1.4rem; display: grid; gap: 1.1rem; }
+  .feat {
     display: flex;
     flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.3rem 1.4rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--card);
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
+  .feat:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .feat-cat { color: var(--signal-ink); font-size: 0.58rem; }
+  .feat h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; letter-spacing: -0.015em; }
+  .feat:hover h3 { color: var(--signal-ink); }
+  .feat p { color: var(--ink-2); font-weight: 300; font-size: 0.9rem; line-height: 1.6; }
+  .feat-meta { margin-top: auto; color: var(--ink-3); font-size: 0.6rem; }
 
-  .archive-row {
+  /* series */
+  .series-grid { margin-top: 1.4rem; display: grid; gap: 1.4rem; }
+  .serie { border-top: 1px solid var(--rule-strong); padding-top: 1rem; }
+  .serie h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.015em; }
+  .serie-blurb { color: var(--ink-2); font-weight: 300; font-size: 0.9rem; margin-top: 0.35rem; max-width: 60ch; }
+  .serie-parts { list-style: none; margin-top: 0.9rem; }
+  .serie-parts a {
     display: grid;
-    grid-template-columns: 110px minmax(0, 1fr) 200px 30px;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .serie-parts a:hover .part-t { color: var(--signal-ink); }
+  .part-n { color: var(--ink-3); font-size: 0.58rem; }
+  .part-t { font-weight: 400; font-size: 0.95rem; color: var(--ink); }
+
+  /* filters + archive */
+  .filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.45rem; padding: 1rem 0; }
+  .fbtn {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1.15rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    text-decoration: none;
-    transition: background 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
-  }
-
-  .archive-row:hover {
-    background: rgba(0, 240, 255, 0.015);
-    border-bottom-color: rgba(0, 240, 255, 0.1);
-  }
-
-  .row-date {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: var(--accent);
-    letter-spacing: 0.08em;
-    opacity: 0.7;
-  }
-
-  .row-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--text);
-    transition: color 0.3s ease;
-    letter-spacing: -0.01em;
-  }
-
-  .archive-row:hover .row-title {
-    color: var(--cyan);
-  }
-
-  .row-tags {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.55rem;
-    color: var(--text-muted);
-    letter-spacing: 0.1em;
-    opacity: 0.5;
-  }
-
-  .row-arrow {
-    font-family: 'JetBrains Mono', monospace;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
-    color: var(--text-faint);
-    text-align: right;
-    transition: all 0.3s ease;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.55rem 0.75rem;
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: all 0.2s ease;
   }
+  .fbtn:hover, .fbtn.active { border-color: var(--ink); color: var(--ink); }
+  .fbtn.active { background: var(--ink); color: var(--paper); }
+  .fbtn .fcount { font-size: 0.65rem; }
+  .wlist { margin-top: 0; }
+  .witem[hidden] { display: none; }
+  .empty { padding: 3rem 0; color: var(--ink-3); font-style: italic; font-weight: 300; }
 
-  .archive-row:hover .row-arrow {
-    color: var(--accent);
-    transform: translateX(4px);
+  @media (min-width: 720px) {
+    .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .series-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  .archive-empty {
-    text-align: center;
-    padding: 4rem 2rem;
-    font-family: 'Lexend', sans-serif;
-    color: var(--ash);
-    font-style: italic;
-    font-weight: 300;
-  }
-
-  @media (max-width: 768px) {
-    .archive {
-      padding: 5.25rem 0.75rem 3rem;
-    }
-
-    .archive-row {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
-      padding: 1rem 0;
-    }
-
-    .row-tags {
-      display: none;
-    }
-
-    .row-arrow {
-      display: none;
-    }
+  @media (min-width: 601px) {
+    .witem { grid-template-columns: 8.75rem minmax(0, 1fr) auto; }
   }
 </style>
 
 <script>
-  import gsap from 'gsap';
-
-  // Filter animation
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  const rows = document.querySelectorAll('.archive-row');
-  const empty = document.getElementById('archive-empty');
-
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const filter = (btn as HTMLElement).dataset.filter;
-
-      filterButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      filterButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === btn)));
-
-      let visibleCount = 0;
-
-      rows.forEach(row => {
-        const categories = (row as HTMLElement).dataset.category || '';
-        const isMatch = filter === 'all' || categories.split('|').includes(filter || '');
-
-        if (isMatch) {
-          visibleCount++;
-          gsap.to(row, {
-            opacity: 1,
-            height: 'auto',
-            duration: 0.35,
-            ease: 'power2.out',
-            onStart: () => { (row as HTMLElement).style.display = 'grid'; }
-          });
-        } else {
-          gsap.to(row, {
-            opacity: 0,
-            height: 0,
-            paddingTop: 0,
-            paddingBottom: 0,
-            borderBottomWidth: 0,
-            duration: 0.25,
-            ease: 'power2.in',
-            onComplete: () => { (row as HTMLElement).style.display = 'none'; }
-          });
-        }
+  const filters = document.getElementById('filters');
+  const fbtns = filters?.querySelectorAll<HTMLButtonElement>('.fbtn');
+  const rows = document.querySelectorAll<HTMLElement>('#archive .witem');
+  const count = document.getElementById('archive-count');
+  const empty = document.getElementById('empty');
+  if (filters && fbtns && count && empty) {
+    filters.hidden = false;
+    fbtns.forEach((button) => button.addEventListener('click', () => {
+      const category = button.dataset.filter;
+      fbtns.forEach((option) => {
+        option.classList.toggle('active', option === button);
+        option.setAttribute('aria-pressed', String(option === button));
       });
-
-      // Show/hide empty state
-      if (visibleCount === 0 && empty) {
-        gsap.to(empty, { opacity: 1, display: 'block', duration: 0.3 });
-      } else if (empty) {
-        gsap.to(empty, { opacity: 0, display: 'none', duration: 0.2 });
-      }
-    });
-  });
-
-  // Initial reveal animation
-  gsap.fromTo('.archive-header',
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: 0.2 }
-  );
-
-  gsap.fromTo('.archive-row',
-    { opacity: 0, y: 10 },
-    { opacity: 1, y: 0, duration: 0.5, stagger: 0.04, ease: 'expo.out', delay: 0.5 }
-  );
+      let shown = 0;
+      rows.forEach((row) => {
+        row.hidden = category !== 'all' && row.dataset.category !== category;
+        if (!row.hidden) shown++;
+      });
+      count.textContent = category === 'all' ? `${shown} published` : `${shown} ${shown === 1 ? 'article' : 'articles'}`;
+      empty.hidden = shown !== 0;
+    }));
+  }
 </script>
