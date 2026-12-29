@@ -1,3 +1,5 @@
+import { mizpahRelease } from './releases';
+
 export interface ProjectSection {
   heading: string;
   paras?: string[];
@@ -33,7 +35,7 @@ export const projects: Project[] = [
     note: 'Which ports are live on this machine, and which process owns each one?',
     role: 'Network audit',
     featured: true,
-    release: { label: 'Download v2.0.6', href: '/releases/mizpah' },
+    release: { label: `Download v${mizpahRelease.version}`, href: '/releases/mizpah' },
     overview: [
       'Mizpah is a lightweight, cross-platform network auditing module for local port visibility. It does not filter traffic. It continuously observes active TCP and UDP bindings, attributes them to processes where the operating system exposes that data, and highlights the listeners that differ from a known-good baseline.',
       'It exists to answer one question plainly: which ports are active on this machine, and which process owns each one?',
