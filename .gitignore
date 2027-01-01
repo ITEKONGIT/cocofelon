@@ -30,3 +30,6 @@ dist/
 .env
 
 dist.tgz
+
+# writing-pad scratch drafts (local only)
+incoming/
